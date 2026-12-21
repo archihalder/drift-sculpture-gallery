@@ -28,3 +28,25 @@ export function cameraDepth(estimatedDistance) {
 
   return { cameraZ, knotZ };
 }
+
+// Apply the knot's zoom progression to every sculpture, keeping depth order.
+// Nearby sculptures share the same magnification multiplier on approach.
+// On retreat, each approaches a rear position with enough wall clearance.
+export function sculptureDepth(homeZ, cameraZ, knotZ) {
+  const homeMagnification = neutralCameraZ / (neutralCameraZ - homeZ);
+  const knotMagnification = cameraZ / (cameraZ - knotZ);
+  let magnification;
+
+  if (knotMagnification >= neutralMagnification) {
+    magnification = homeMagnification * knotMagnification / neutralMagnification;
+  } else {
+    const retreat = (neutralMagnification - knotMagnification) /
+      (neutralMagnification - minimumMagnification);
+    const backZ = backKnotZ + (homeZ - neutralKnotZ) * 0.1;
+    const backMagnification = farCameraZ / (farCameraZ - backZ);
+    magnification = homeMagnification +
+      (backMagnification - homeMagnification) * retreat;
+  }
+
+  return cameraZ * (1 - 1 / magnification);
+}

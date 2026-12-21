@@ -1,7 +1,7 @@
 import './ui/style.css';
 import * as THREE from 'three';
 import { world } from './scene/world.js';
-import { cameraDepth, neutralKnotZ } from './scene/depth.js';
+import { cameraDepth, neutralCameraZ, neutralKnotZ } from './scene/depth.js';
 import { createTracking } from './tracking/tracking.js';
 import { createPreview } from './ui/preview.js';
 import { createTilt } from './tracking/tilt.js';
@@ -54,6 +54,7 @@ let previousFrameRendered = false;
 let knotZ = neutralKnotZ;
 let targetKnotZ = neutralKnotZ;
 let shadowKnotZ = neutralKnotZ;
+let shadowCameraZ = neutralCameraZ;
 const resolution = createAdaptiveResolution();
 
 function setCamera() {
@@ -315,13 +316,14 @@ renderer.setAnimationLoop(now => {
   // Draw again as the smoothed viewpoint moves or the layout changes.
   if (mobileScene && !layoutChanged && !resolutionChanged && view.distanceToSquared(lastRenderedView) < 0.00000001) return;
   setCamera();
-  update(mobileScene ? 0 : elapsed, aspect, knotZ);
+  update(mobileScene ? 0 : elapsed, aspect, mobileScene ? neutralKnotZ : knotZ, mobileScene ? neutralCameraZ : view.z);
   const shadowInterval = touchQuery.matches ? 1000 / 15 : 1000 / 30;
-  const knotMoved = Math.abs(knotZ - shadowKnotZ) > 0.005;
-  if (layoutChanged || (!mobileScene && (!paused || knotMoved) && now - lastShadowFrame >= shadowInterval)) {
+  const depthChanged = Math.abs(knotZ - shadowKnotZ) > 0.005 || Math.abs(view.z - shadowCameraZ) > 0.005;
+  if (layoutChanged || (!mobileScene && (!paused || depthChanged) && now - lastShadowFrame >= shadowInterval)) {
     renderer.shadowMap.needsUpdate = true;
     lastShadowFrame = now;
     shadowKnotZ = knotZ;
+    shadowCameraZ = view.z;
     layoutChanged = false;
   }
   renderer.render(scene, camera);

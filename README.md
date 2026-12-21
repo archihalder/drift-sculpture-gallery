@@ -18,7 +18,7 @@ The sculptures stay still. Only tilt changes the view. If the view doesn't move,
 
 Move your pointer to look around. **Pause** freezes the sculptures so you can see how your movement changes the view.
 
-For head tracking, select **Camera** and allow webcam access. Lean sideways, move closer to enlarge the knot, or move back to see it retreat toward the rear wall. Keep both eyes in frame. Drift follows your head position, so moving your gaze alone has little effect.
+For head tracking, select **Camera** and allow webcam access. Lean sideways, move closer to enlarge the sculptures, or move back to see them retreat toward the rear wall. The sculptures keep their relative depth. Keep both eyes in frame. Drift follows your head position, so moving your gaze alone has little effect.
 
 - **Recenter** sets your current position as the center.
 - The **eye icon** toggles a mirrored preview. Two dots mark the outer corners of your eyes. If they disappear, move back into frame.

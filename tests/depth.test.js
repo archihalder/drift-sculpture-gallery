@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cameraDepth, neutralCameraZ, neutralKnotZ } from '../src/scene/depth.js';
+import { cameraDepth, neutralCameraZ, neutralKnotZ, sculptureDepth } from '../src/scene/depth.js';
 
 const size = ({cameraZ, knotZ}) => cameraZ / (cameraZ - knotZ);
 
@@ -37,5 +37,30 @@ test('extreme distances preserve clearance from the camera and wall', () => {
 test('invalid estimates return neutral pose', () => {
   for (const distance of [0, -1, NaN, Infinity]) {
     assert.deepEqual(cameraDepth(distance), {cameraZ: neutralCameraZ, knotZ: neutralKnotZ});
+  }
+});
+
+const sculptureHomeDepths = [-6.8, -4.4, -4.2, -3.65, -1.8, -0.65, 0.25, 1.55, 3.55];
+
+test('all sculptures grow and shrink with viewer distance without crossing one another', () => {
+  const distances = [0.5, 2, 4, 6, 8.7, 10, 12, 15, 20, 40, 1000];
+  let previousSizes;
+  for (const distance of distances) {
+    const {cameraZ, knotZ} = cameraDepth(distance);
+    const positions = sculptureHomeDepths.map(homeZ => sculptureDepth(homeZ, cameraZ, knotZ));
+    const sizes = positions.map(z => cameraZ / (cameraZ - z));
+    positions.forEach((position, i) => {
+      assert.ok(cameraZ - position >= 1.67);
+      assert.ok(position >= -11.5);
+      if (i) assert.ok(position > positions[i - 1]);
+      if (previousSizes) assert.ok(sizes[i] < previousSizes[i]);
+    });
+    previousSizes = sizes;
+  }
+});
+
+test('all sculptures retain the original arrangement at the neutral distance', () => {
+  for (const homeZ of sculptureHomeDepths) {
+    assert.ok(Math.abs(sculptureDepth(homeZ, neutralCameraZ, neutralKnotZ) - homeZ) < 1e-9);
   }
 });
