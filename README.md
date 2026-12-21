@@ -18,7 +18,7 @@ The sculptures stay still. Only tilt changes the view. If the view doesn't move,
 
 Move your pointer to look around. **Pause** freezes the sculptures so you can see how your movement changes the view.
 
-For head tracking, select **Camera** and allow webcam access. Lean sideways or move closer. Keep both eyes in frame. Drift follows your head position, so moving your gaze alone has little effect.
+For head tracking, select **Camera** and allow webcam access. Lean sideways, move closer to enlarge the knot, or move back to see it retreat toward the rear wall. Keep both eyes in frame. Drift follows your head position, so moving your gaze alone has little effect.
 
 - **Recenter** sets your current position as the center.
 - The **eye icon** toggles a mirrored preview. Two dots mark the outer corners of your eyes. If they disappear, move back into frame.
@@ -49,7 +49,7 @@ npm run dev
 
 Open the URL Vite prints. Development and production builds copy the WebAssembly runtime from the installed MediaPipe version. For phone testing, use HTTPS so the browser can access motion sensors.
 
-Run `npm test` to test calibration and adaptive resolution.
+Run `npm test` to test calibration, camera depth and adaptive resolution.
 
 ## Project structure
 
@@ -62,10 +62,11 @@ src/
   ui/           Styles and camera preview
 public/         Face model and generated WebAssembly runtime
 scripts/        Copy MediaPipe runtime from installed package
-tests/          Calibration and rendering tests
+tests/          Calibration, depth and rendering tests
 index.html      Page markup
 vite.config.js  Build configuration
 .github/workflows/deploy.yml  GitHub Pages deployment
+.github/dependabot.yml       Dependency updates
 ```
 
 ## Publish
@@ -73,3 +74,7 @@ vite.config.js  Build configuration
 Push to `main`. GitHub Actions installs dependencies, runs the tests, builds the gallery and deploys `dist/` to GitHub Pages. Failed tests or builds prevent deployment. Check the [Actions tab](https://github.com/archihalder/drift-sculpture-gallery/actions) for progress.
 
 To check a production build locally, run `npm run build` followed by `npm run preview`.
+
+## Dependency maintenance
+
+Dependabot checks npm dependencies and GitHub Actions weekly and opens pull requests against the default branch (`main`). It groups minor and patch updates by ecosystem and separates npm production and development dependencies. Major updates get individual pull requests. Keep dependency versions on stable releases and review each update with passing CI before merging.

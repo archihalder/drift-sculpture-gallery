@@ -1,6 +1,7 @@
 import './ui/style.css';
 import * as THREE from 'three';
 import { world } from './scene/world.js';
+import { cameraDepth, neutralKnotZ } from './scene/depth.js';
 import { createTracking } from './tracking/tracking.js';
 import { createPreview } from './ui/preview.js';
 import { createTilt } from './tracking/tilt.js';
@@ -50,6 +51,9 @@ let paused = false;
 let elapsed = 0;
 let lastFrame = performance.now();
 let previousFrameRendered = false;
+let knotZ = neutralKnotZ;
+let targetKnotZ = neutralKnotZ;
+let shadowKnotZ = neutralKnotZ;
 const resolution = createAdaptiveResolution();
 
 function setCamera() {
@@ -112,10 +116,12 @@ const tracking = createTracking({
     const dy = pose.y / 15;
     const base = Math.min(20, 14 * aspect);
     const boost = Math.max(0, 19 * aspect - base) * Math.min(1, Math.abs(dx) / .32) ** 2;
+    const depth = cameraDepth(pose.z);
+    targetKnotZ = depth.knotZ;
     target.set(
       dx * (base + boost),
       dy * 17,
-      THREE.MathUtils.clamp(pose.z, 8.7, 14)
+      depth.cameraZ
     );
   },
   onStatus(message, failed) {
@@ -156,6 +162,7 @@ function setMode(next, message) {
   if (mode === 'tilt') tilt.stop();
   mode = next;
   target.set(0, 0, 10);
+  targetKnotZ = neutralKnotZ;
   recenter.hidden = next === 'pointer';
   for (const segment of segments) {
     const active = segment.dataset.mode === next;
@@ -213,6 +220,7 @@ function initializeLayout() {
     if (mode === 'camera') tracking.stop();
     desktopFooter.hidden = true;
     mode = 'tilt';
+    knotZ = targetKnotZ = neutralKnotZ;
     if (tiltInitialized) return;
     tiltInitialized = true;
     tiltFooter.hidden = false;
@@ -299,17 +307,21 @@ renderer.setAnimationLoop(now => {
   previousFrameRendered = false;
   const mobileScene = mobile();
   if (!paused && !mobileScene) elapsed += dt;
-  view.lerp(target, 1 - Math.exp(-dt * (mode === "pointer" ? 14 : 22)));
+  const positionAlpha = 1 - Math.exp(-dt * (mode === "pointer" ? 14 : 22));
+  view.lerp(target, positionAlpha);
+  knotZ = THREE.MathUtils.lerp(knotZ, targetKnotZ, positionAlpha);
 
   // A stationary phone and stationary sculptures already have a valid frame.
   // Draw again as the smoothed viewpoint moves or the layout changes.
   if (mobileScene && !layoutChanged && !resolutionChanged && view.distanceToSquared(lastRenderedView) < 0.00000001) return;
   setCamera();
-  update(mobileScene ? 0 : elapsed, aspect);
+  update(mobileScene ? 0 : elapsed, aspect, knotZ);
   const shadowInterval = touchQuery.matches ? 1000 / 15 : 1000 / 30;
-  if (layoutChanged || (!mobileScene && !paused && now - lastShadowFrame >= shadowInterval)) {
+  const knotMoved = Math.abs(knotZ - shadowKnotZ) > 0.005;
+  if (layoutChanged || (!mobileScene && (!paused || knotMoved) && now - lastShadowFrame >= shadowInterval)) {
     renderer.shadowMap.needsUpdate = true;
     lastShadowFrame = now;
+    shadowKnotZ = knotZ;
     layoutChanged = false;
   }
   renderer.render(scene, camera);

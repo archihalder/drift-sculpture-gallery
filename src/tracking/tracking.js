@@ -249,7 +249,13 @@ export function createTracking({ onPose, onStatus, onVideo, onEyes }) {
     const sample = {
       x: 1 - (left.x + right.x) / 2,
       y: (left.y + right.y) / 2,
-      scale: Math.max(0.01, Math.hypot((left.x - right.x) * video.videoWidth / video.videoHeight, left.y - right.y))
+      // The model's relative z coordinates help correct apparent eye width
+      // when the head turns sideways.
+      scale: Math.max(0.01, Math.hypot(
+        (left.x - right.x) * video.videoWidth / video.videoHeight,
+        left.y - right.y,
+        ((left.z ?? 0) - (right.z ?? 0)) * video.videoWidth / video.videoHeight
+      ))
     };
     origin ||= sample;
     const pose = {

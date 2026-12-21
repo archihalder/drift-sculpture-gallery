@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { neutralKnotZ } from './depth.js';
 
 export function sculptures(scene) {
   const objects=[];
@@ -20,7 +21,7 @@ export function sculptures(scene) {
     }
   }
   const pottery=material('#ae5b44',.42,.04);
-  const knot=put(new THREE.TubeGeometry(new Trefoil(),360,.305,32,true),pottery,[0,.075,3.55],[.08,-.12,.20],0,.24);
+  const knot=put(new THREE.TubeGeometry(new Trefoil(),360,.305,32,true),pottery,[0,.075,neutralKnotZ],[.08,-.12,.20],0,.24);
   const ivory=material('#e3d8c3',.62);
   put(new THREE.IcosahedronGeometry(.65,0),ivory,[-2.87,1.75,-.65],[.22,.3,.19],.15,.36);
   const ink=material('#34424a',.61);
@@ -42,7 +43,7 @@ export function sculptures(scene) {
   put(new THREE.SphereGeometry(.39,40,24),material('#464746',.74),[-2.12,-2.52,1.55],[0,0,0],.13,.26);
   put(new THREE.OctahedronGeometry(.56,0),material('#bab4a8',.64),[2.2,-2.28,-4.2],[.55,.16,.62],.13,.34);
   put(new THREE.SphereGeometry(.36,32,16),material('#a87a68',.62),[-2.9,.21,-6.8],[0,0,0],.09,.26);
-  return function update(elapsed,aspect){
+  return function update(elapsed,aspect,knotZ = neutralKnotZ){
     const horizontal=Math.min(1.42,aspect/1.20);
     const centerScale=Math.min(1,aspect*.51/.46);
     const portrait = Math.max(0, Math.min(1, (0.85 - aspect) / 0.39));
@@ -52,7 +53,7 @@ export function sculptures(scene) {
       const phase=i*1.83;
       const a=amplitude*.5;
       const spread=i===objects.length-1?Math.min(1,aspect/1.20):horizontal;
-      mesh.position.set(p[0]*spread*(i===6?1-.45*portrait:1)+a*.25*Math.sin(elapsed*f+phase),THREE.MathUtils.lerp(p[1],portraitY[i],portrait)+a*Math.sin(elapsed*f+phase),p[2]+a*.3*Math.sin(elapsed*f*.8+phase));
+      mesh.position.set(p[0]*spread*(i===6?1-.45*portrait:1)+a*.25*Math.sin(elapsed*f+phase),THREE.MathUtils.lerp(p[1],portraitY[i],portrait)+a*Math.sin(elapsed*f+phase),(i===0?knotZ:p[2])+a*.3*Math.sin(elapsed*f*.8+phase));
       mesh.rotation.set(q[0]+.08*Math.sin(elapsed*f*.6+phase),q[1]+.12*Math.sin(elapsed*f*.6+phase),q[2]+.07*Math.sin(elapsed*f*.72+phase));
       mesh.scale.setScalar(i===0?.755*centerScale:Math.min(1,aspect/.9));
     }

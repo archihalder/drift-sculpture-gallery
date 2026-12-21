@@ -5,8 +5,8 @@ export function world(scene) {
   const updateGallery = gallery(scene);
   const updateSculptures = sculptures(scene);
 
-  return (time, aspect) => {
+  return (time, aspect, knotZ) => {
     updateGallery(time, aspect);
-    updateSculptures(time, aspect);
+    updateSculptures(time, aspect, knotZ);
   };
 }
