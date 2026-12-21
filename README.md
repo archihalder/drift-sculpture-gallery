@@ -59,8 +59,11 @@ public/         Face model and WebAssembly runtime
 tests/          Calibration tests
 index.html      Page markup
 vite.config.js  Build configuration
+.github/workflows/deploy.yml  GitHub Pages deployment
 ```
 
 ## Publish
 
-Run `npm run build` and check the result with `npx vite preview`. GitHub Pages serves the contents of `dist/` from the root of the `gh-pages` branch. Keep the source on `main` and publish the full build, including the camera worker, [face model](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) and WebAssembly files.
+Push to `main`. GitHub Actions installs dependencies, runs the tests, builds the gallery and deploys `dist/` to GitHub Pages. Failed tests or builds prevent deployment. Check the [Actions tab](https://github.com/archihalder/drift-sculpture-gallery/actions) for progress.
+
+To check a production build locally, run `npm run build` followed by `npm run preview`.
