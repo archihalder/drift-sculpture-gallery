@@ -34,10 +34,11 @@
   </div>
   <div class="hint"><span id="status" role="status" aria-live="polite">Move your pointer to look around</span><button id="recenter" type="button" hidden>Recenter</button></div>
 </footer>
-<footer id="tilt-footer" class="controls tilt-footer" hidden>
-  <span id="tilt-status" role="status" aria-live="polite"></span>
-  <button id="tilt-enable" type="button" hidden>Tap to enable tilt</button>
+<footer id="tilt-footer" class="tilt-footer" hidden>
+  <button id="tilt-enable" type="button" aria-describedby="tilt-status" hidden><span id="tilt-action-label">Tap anywhere to begin</span></button>
+  <div class="tilt-copy"><span id="tilt-status" role="status" aria-live="polite"></span></div>
 </footer>
+<div id="tilt-feedback" aria-hidden="true" hidden><span></span></div>
 <script type="module" src="/main.js"></script>
 </body>
 </html>

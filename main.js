@@ -17,6 +17,10 @@ const mobilePlatform = navigator.userAgentData?.mobile || /Android|iPhone|iPad|i
 const mobile = () => mobilePlatform || (navigator.maxTouchPoints > 0 && touchQuery.matches);
 const pointerHint = () => "Move your pointer to look around";
 const tiltAction = document.querySelector('#tilt-enable');
+const tiltActionLabel = document.querySelector('#tilt-action-label');
+const tiltFeedback = document.querySelector('#tilt-feedback');
+const tiltDot = tiltFeedback.querySelector('span');
+let feedbackTimer;
 const tiltFooter = document.querySelector('#tilt-footer');
 const desktopFooter = document.querySelector('#desktop-controls');
 const tiltStatus = document.querySelector('#tilt-status');
@@ -64,10 +68,11 @@ function resize() {
   aspect = innerWidth / Math.max(1, innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, touchQuery.matches ? 1.25 : 1.75));
   renderer.setSize(innerWidth, innerHeight);
-  target.set(0, 0, 10);
-  view.copy(target);
-  if (mode === 'camera') tracking.recenter();
-  if (mode === 'tilt') tilt.recenter();
+  if (!mobile()) {
+    target.set(0, 0, 10);
+    view.copy(target);
+    if (mode === 'camera') tracking.recenter();
+  }
   layoutChanged = true;
   setCamera();
 }
@@ -122,7 +127,7 @@ const tilt = createTilt({
       tiltFooter.hidden = false;
       tiltRecenter.hidden = true;
       tiltAction.hidden = false;
-      tiltAction.textContent = 'Retry tilt';
+      tiltActionLabel.textContent = 'Tap anywhere to retry';
       tiltStatus.textContent = message;
       target.set(0, 0, 10);
     } else if (message === 'Tilt your device to look around') {
@@ -196,6 +201,8 @@ function startTilt() {
   tilt.start();
 }
 function initializeLayout() {
+  pause.hidden = mobile();
+  layoutChanged = true;
   if (mobile()) {
     if (mode === 'camera') tracking.stop();
     desktopFooter.hidden = true;
@@ -204,8 +211,8 @@ function initializeLayout() {
     tiltInitialized = true;
     tiltFooter.hidden = false;
     if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' && !tiltPreviouslyGranted) {
-      tiltStatus.textContent = '';
-      tiltAction.textContent = 'Tap to enable tilt';
+      tiltStatus.textContent = 'Tilt your phone to look around';
+      tiltActionLabel.textContent = 'Tap anywhere to begin';
       tiltAction.hidden = false;
     } else {
       startTilt();
@@ -222,6 +229,19 @@ function initializeLayout() {
 }
 tiltAction.addEventListener('click', startTilt);
 tiltRecenter.addEventListener('click', () => {
+  const x = THREE.MathUtils.clamp(target.x / Math.min(9,5.5*aspect), -1, 1) * 17;
+  const y = -THREE.MathUtils.clamp(target.y / 4.3,-1,1) * 17;
+  clearTimeout(feedbackTimer);
+  tiltFeedback.hidden = false;
+  tiltFeedback.getAnimations().forEach(animation => animation.cancel());
+  tiltDot.getAnimations().forEach(animation => animation.cancel());
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tiltFeedback.animate([{opacity:1},{opacity:1,offset:.55},{opacity:0}], {duration:reduced?450:760,fill:'forwards'});
+  if (!reduced) tiltDot.animate(
+    [{transform:`translate(${x}px,${y}px)`},{transform:'translate(0,0)'}],
+    {duration:420,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}
+  );
+  feedbackTimer = setTimeout(() => {tiltFeedback.hidden = true;}, reduced?450:760);
   target.set(0, 0, 10);
   tilt.recenter();
 });
@@ -251,12 +271,12 @@ window.addEventListener('pageshow', event => {
 renderer.setAnimationLoop(now => {
   const dt = Math.min((now - lastFrame) / 1000, .05);
   lastFrame = now;
-  if (!paused) elapsed += dt;
+  if (!paused && !mobile()) elapsed += dt;
   view.lerp(target, 1 - Math.exp(-dt * (mode === "pointer" ? 14 : 22)));
   setCamera();
-  update(elapsed, aspect);
+  update(mobile() ? 0 : elapsed, aspect);
   const shadowInterval = touchQuery.matches ? 1000 / 15 : 1000 / 30;
-  if (layoutChanged || (!paused && now - lastShadowFrame >= shadowInterval)) {
+  if (layoutChanged || (!mobile() && !paused && now - lastShadowFrame >= shadowInterval)) {
     renderer.shadowMap.needsUpdate = true;
     lastShadowFrame = now;
     layoutChanged = false;

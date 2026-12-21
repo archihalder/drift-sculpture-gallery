@@ -2,12 +2,16 @@ import { Euler, Quaternion, Vector3 } from 'three';
 
 const radians = Math.PI / 180;
 const range = 20 * radians;
+const settleDuration = 500;
+const maxSettlingDuration = 1600;
+const jitterTolerance = 3 * radians;
 const clamp = value => Math.max(-1, Math.min(1, value));
 
 export function createTilt({ onPose, onStatus }) {
   const orientation = new Quaternion();
   const screenRotation = new Quaternion();
   const reference = new Quaternion();
+  const stableAnchor = new Quaternion();
   const relative = new Quaternion();
   const euler = new Euler(0, 0, 0, 'ZXY');
   const zAxis = new Vector3(0, 0, 1);
@@ -16,26 +20,88 @@ export function createTilt({ onPose, onStatus }) {
   let active = false;
   let generation = 0;
   let timeout;
+  let settleTimer;
+  let deadlineTimer;
+  let settling = false;
+  let initialCalibration = false;
+  let pickupAvailable = false;
+  let hasSample = false;
   let lastAt;
   let x = 0;
   let y = 0;
 
-  function recenter() {
-    calibrated = false;
+  function resetPose() {
     lastAt = undefined;
     x = 0;
     y = 0;
     onPose({ x, y });
   }
 
+  function clearSettling() {
+    clearTimeout(settleTimer);
+    clearTimeout(deadlineTimer);
+    settling = false;
+  }
+
+  function completeCalibration() {
+    if (!active || !hasSample) return;
+    clearSettling();
+    reference.copy(orientation).invert();
+    calibrated = true;
+    if (initialCalibration) {
+      // Only a screen-up flat starting position qualifies for pickup recalibration.
+      pickupAvailable = normal.copy(zAxis).applyQuaternion(orientation).z >= Math.cos(20 * radians);
+      initialCalibration = false;
+    }
+    resetPose();
+    onStatus('Tilt your device to look around');
+  }
+
+  function startSettling() {
+    clearSettling();
+    calibrated = false;
+    settling = true;
+    stableAnchor.copy(orientation);
+    resetPose();
+    onStatus('Hold your device comfortably to calibrate');
+    settleTimer = setTimeout(completeCalibration, settleDuration);
+    deadlineTimer = setTimeout(completeCalibration, maxSettlingDuration);
+  }
+
+  function recenter() {
+    pickupAvailable = false;
+    initialCalibration = false;
+    if (active && hasSample) completeCalibration();
+    else resetPose();
+  }
+
+  function applyScreenOrientation() {
+    const angle = (screen.orientation?.angle ?? window.orientation ?? 0) * radians;
+    orientation.setFromEuler(euler);
+    screenRotation.setFromAxisAngle(zAxis, -angle);
+    orientation.multiply(screenRotation);
+  }
+
+  function handleRotation() {
+    if (!active || !hasSample) return;
+    pickupAvailable = false;
+    initialCalibration = false;
+    applyScreenOrientation();
+    startSettling();
+  }
+
   function stop() {
     generation++;
     active = false;
     clearTimeout(timeout);
+    clearSettling();
     window.removeEventListener('deviceorientation', handleOrientation);
-    screen.orientation?.removeEventListener('change', recenter);
-    window.removeEventListener('orientationchange', recenter);
+    screen.orientation?.removeEventListener('change', handleRotation);
+    window.removeEventListener('orientationchange', handleRotation);
     calibrated = false;
+    initialCalibration = false;
+    pickupAvailable = false;
+    hasSample = false;
     lastAt = undefined;
   }
 
@@ -64,11 +130,12 @@ export function createTilt({ onPose, onStatus }) {
       }
       if (run !== generation) return;
       active = true;
-      recenter();
+      initialCalibration = true;
+      resetPose();
       onStatus('Hold your device comfortably to calibrate');
       window.addEventListener('deviceorientation', handleOrientation);
-      screen.orientation?.addEventListener('change', recenter);
-      window.addEventListener('orientationchange', recenter);
+      screen.orientation?.addEventListener('change', handleRotation);
+      window.addEventListener('orientationchange', handleRotation);
       timeout = setTimeout(() => fail('No tilt data received.'), 2500);
     } catch {
       if (run === generation) fail('Motion permission unavailable.');
@@ -78,17 +145,30 @@ export function createTilt({ onPose, onStatus }) {
   function handleOrientation(event) {
     if (!active || !Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
     clearTimeout(timeout);
-    const angle = (screen.orientation?.angle ?? window.orientation ?? 0) * radians;
     // Device orientation is an intrinsic Z-X-Y rotation. The screen's axes
     // rotate relative to the device in landscape.
     euler.set(event.beta * radians, event.gamma * radians, (event.alpha ?? 0) * radians, 'ZXY');
-    orientation.setFromEuler(euler);
-    screenRotation.setFromAxisAngle(zAxis, -angle);
-    orientation.multiply(screenRotation);
+    applyScreenOrientation();
+    hasSample = true;
+
+    if (settling) {
+      if (orientation.angleTo(stableAnchor) > jitterTolerance) {
+        stableAnchor.copy(orientation);
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(completeCalibration, settleDuration);
+      }
+      return;
+    }
+
     if (!calibrated) {
-      reference.copy(orientation).invert();
-      calibrated = true;
-      onStatus('Tilt your device to look around');
+      startSettling();
+      return;
+    }
+
+    if (pickupAvailable && normal.copy(zAxis).applyQuaternion(orientation).z < Math.cos(30 * radians)) {
+      pickupAvailable = false;
+      startSettling();
+      return;
     }
 
     // Express the current screen normal in its calibrated screen frame.

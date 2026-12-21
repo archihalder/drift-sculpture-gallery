@@ -4,23 +4,26 @@
 
 Drift is an interactive 3D gallery built around a floating terracotta knot. Change your viewpoint to see smaller sculptures disappear behind the knot and reappear through its loops.
 
-**Try this first.** Pause the animation, then tilt your phone or move your pointer. Watch how the knot and the back wall move in opposite directions. Pause freezes the sculptures while you keep control of the view.
+Try a small sideways tilt on your phone or move the pointer on desktop. Watch how the knot and the back wall shift in opposite directions.
 
-## Controls
+## On your phone
 
-On phones, tilt the device to look around. On desktop, move your pointer or select **Camera** to use head tracking.
+The sculptures stay still. Only tilting your phone changes the viewpoint. Drift uses your phone's orientation sensors and never opens its camera.
 
-Use **Recenter** in Tilt or Camera mode to make your current position the center of the view. The fullscreen button appears in browsers that support it.
+1. **Start.** Tilt starts automatically where supported. If you see **Tap anywhere to begin**, tap anywhere on the screen and allow motion access when prompted.
+2. **Set the center.** Hold your phone at a comfortable angle for about half a second. If you started with the phone flat on a table, pick it up and hold it steady. Drift centers the view again once at your new angle.
+3. **Look around.** Tilt gently in any direction. Drift recalibrates when you switch between portrait and landscape.
+4. **Reset.** Tap the crosshair in the upper right to make your current angle the new center. A dot settles inside a thin ring, then the ring fades away.
 
-### Phone tilt
+If motion access is denied or unavailable, the view stays still. Check your browser's motion permissions and retry. Fullscreen is available in browsers that support it.
 
-Hold your phone at a comfortable angle. Tilt starts automatically where supported. If you see **Tap to enable tilt**, tap it and allow motion access. Try a small tilt to either side.
+## On desktop
 
-Drift recalibrates when you rotate between portrait and landscape. If motion access is unavailable or denied, the sculptures keep moving with a fixed viewpoint. The phone version never uses the camera.
+Move the pointer to look around. **Pause** freezes the sculptures while keeping the viewpoint responsive. Use **Play** to resume the animation.
 
-### Desktop head tracking
+### Head tracking
 
-Face your webcam, select **Camera** and allow access. Keep both eyes in frame as you lean. Drift tracks your head position using the outer corners of your eyes. Moving your gaze alone has little effect.
+Face your webcam, select **Camera** and allow access. Keep both eyes in frame as you lean. Select **Recenter** to set a new neutral position. Drift tracks your head position using the outer corners of your eyes. Moving your gaze alone has little effect.
 
 The **eye icon** in the upper right toggles a mirrored camera preview. It starts hidden. Two dots show the tracked eye landmarks. If the dots disappear, move back into the camera's view. If the dots stay visible while the knot moves partly offscreen, that's the intended perspective effect.
 
