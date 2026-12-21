@@ -46,3 +46,7 @@ button:focus-visible{outline:2px solid #928576;outline-offset:4px}
 #preview-toggle[aria-pressed=true]{background:#292825;color:#fffaf0}
 @media(max-width:540px){#preview{top:calc(max(22px,env(safe-area-inset-top)) + 50px);right:max(20px,env(safe-area-inset-right));width:min(168px,45vw)}}
 @media(max-height:480px) and (orientation:landscape){#preview{top:calc(max(10px,env(safe-area-inset-top)) + 46px);right:max(12px,env(safe-area-inset-right));width:min(160px,30vw)}}
+
+.tilt-footer{gap:5px;font-size:13px;color:#38342f;text-shadow:0 1px 5px #fffaf0;align-items:center;text-align:center}
+#tilt-enable{padding:9px 12px;text-decoration:underline;text-underline-offset:4px;font-weight:600;color:inherit}
+#tilt-status:empty{display:none}

@@ -49,7 +49,7 @@ export function createTilt({ onPose, onStatus }) {
     const run = generation;
     const Sensor = window.DeviceOrientationEvent;
     if (!Sensor) {
-      fail('Tilt sensors unavailable. Using touch.');
+      fail('Tilt sensors unavailable.');
       return;
     }
     try {
@@ -58,7 +58,7 @@ export function createTilt({ onPose, onStatus }) {
         const permission = await Sensor.requestPermission();
         if (run !== generation) return;
         if (permission !== 'granted') {
-          fail('Motion permission denied. Using touch.');
+          fail('Motion permission denied.');
           return;
         }
       }
@@ -69,9 +69,9 @@ export function createTilt({ onPose, onStatus }) {
       window.addEventListener('deviceorientation', handleOrientation);
       screen.orientation?.addEventListener('change', recenter);
       window.addEventListener('orientationchange', recenter);
-      timeout = setTimeout(() => fail('No tilt data received. Using touch.'), 2500);
+      timeout = setTimeout(() => fail('No tilt data received.'), 2500);
     } catch {
-      if (run === generation) fail('Motion permission unavailable. Using touch.');
+      if (run === generation) fail('Motion permission unavailable.');
     }
   }
 

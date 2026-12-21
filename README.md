@@ -4,22 +4,19 @@
 
 Drift is an interactive 3D gallery built around a floating terracotta knot. Change your viewpoint to see smaller sculptures disappear behind the knot and reappear through its loops.
 
-**Try this first.** Pause the animation, then move your pointer or drag across the scene. Watch how the knot and the back wall move in opposite directions. Pause freezes the sculptures while you keep control of the view.
+**Try this first.** Pause the animation, then tilt your phone or move your pointer. Watch how the knot and the back wall move in opposite directions. Pause freezes the sculptures while you keep control of the view.
 
 ## Controls
 
-| Device | Default | Optional |
-| --- | --- | --- |
-| Phone | **Touch** · Drag across the gallery. | **Tilt** · Turn your phone to change the view. |
-| Desktop | **Pointer** · Move your cursor across the gallery. | **Camera** · Lean sideways, up, down or closer to the screen. |
+On phones, tilt the device to look around. On desktop, move your pointer or select **Camera** to use head tracking.
 
 Use **Recenter** in Tilt or Camera mode to make your current position the center of the view. The fullscreen button appears in browsers that support it.
 
 ### Phone tilt
 
-Hold your phone at a comfortable angle, tap **Tilt** and allow motion access if prompted. Start with a small tilt in either direction. The view follows the phone's orientation, so moving your head while holding the phone still won't change the scene.
+Hold your phone at a comfortable angle. Tilt starts automatically where supported. If you see **Tap to enable tilt**, tap it and allow motion access. Try a small tilt to either side.
 
-Drift recalibrates when you rotate between portrait and landscape. If motion access is unavailable or denied, you can still drag in **Touch** mode. Neither phone mode uses the camera.
+Drift recalibrates when you rotate between portrait and landscape. If motion access is unavailable or denied, the sculptures keep moving with a fixed viewpoint. The phone version never uses the camera.
 
 ### Desktop head tracking
 

@@ -15,7 +15,14 @@ const touchQuery = matchMedia("(pointer: coarse)");
 const mobilePlatform = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
   (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
 const mobile = () => mobilePlatform || (navigator.maxTouchPoints > 0 && touchQuery.matches);
-const pointerHint = () => mobile() ? "Drag to look around" : "Move your pointer to look around";
+const pointerHint = () => "Move your pointer to look around";
+const tiltAction = document.querySelector('#tilt-enable');
+const tiltFooter = document.querySelector('#tilt-footer');
+const desktopFooter = document.querySelector('#desktop-controls');
+const tiltStatus = document.querySelector('#tilt-status');
+const tiltRecenter = document.querySelector('#tilt-recenter');
+let tiltPreviouslyGranted = false;
+let tiltInitialized = false;
 let lastShadowFrame = -Infinity;
 let layoutChanged = true;
 renderer.shadowMap.enabled = true;
@@ -66,7 +73,7 @@ function resize() {
 }
 
 function pointer(event) {
-  if (mode !== 'pointer' || (event.pointerType === 'touch' && event.buttons === 0)) return;
+  if (mobile() || mode !== 'pointer' || (event.pointerType === 'touch' && event.buttons === 0)) return;
   const horizontalLimit = Math.min(3, 1.85 * aspect);
   target.set(
     (event.clientX / innerWidth * 2 - 1) * horizontalLimit,
@@ -76,6 +83,7 @@ function pointer(event) {
 }
 tank.addEventListener('pointermove', pointer);
 tank.addEventListener('pointerdown', event => {
+  if (mobile()) return;
   if (event.pointerType === 'touch') tank.setPointerCapture(event.pointerId);
   pointer(event);
 });
@@ -110,14 +118,29 @@ const tilt = createTilt({
   },
   onStatus(message, failed) {
     if (mode !== 'tilt') return;
-    if (failed) setMode('pointer', message);
-    else if (status.textContent !== message) status.textContent = message;
+    if (failed) {
+      tiltFooter.hidden = false;
+      tiltRecenter.hidden = true;
+      tiltAction.hidden = false;
+      tiltAction.textContent = 'Retry tilt';
+      tiltStatus.textContent = message;
+      target.set(0, 0, 10);
+    } else if (message === 'Tilt your device to look around') {
+      tiltPreviouslyGranted = true;
+      tiltFooter.hidden = true;
+      tiltRecenter.hidden = false;
+    } else {
+      tiltFooter.hidden = false;
+      tiltAction.hidden = true;
+      tiltStatus.textContent = message;
+    }
   }
 });
 const segments = [...document.querySelectorAll('[data-mode]')];
 
 function setMode(next, message) {
   if (mode === next && !message) return;
+  if (mobile() && next === 'camera') return;
   if (mode === 'camera') tracking.stop();
   if (mode === 'tilt') tilt.stop();
   mode = next;
@@ -129,7 +152,7 @@ function setMode(next, message) {
     segment.setAttribute('aria-pressed', String(active));
   }
   if (next === 'camera') tracking.start();
-  else if (next === 'tilt') tilt.start();
+  else if (next === 'tilt') startTilt();
   else {
     status.textContent = message || pointerHint();
   }
@@ -164,26 +187,66 @@ document.addEventListener('fullscreenchange', () => {
   document.querySelector('#fullscreen-icon').setAttribute('d', active ? 'M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4' : 'M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5');
 });
 if (!document.fullscreenEnabled) fullscreen.hidden = true;
-function updateTouchLabels() {
-  const button = segments.find(segment => segment.dataset.mode === 'pointer');
-  const mobileDevice = mobile();
-  button.lastChild.textContent = mobileDevice ? 'Touch' : 'Pointer';
-  segments.find(segment => segment.dataset.mode === 'camera').hidden = mobileDevice;
-  segments.find(segment => segment.dataset.mode === 'tilt').hidden = !mobileDevice;
-  if ((mobileDevice && mode === 'camera') || (!mobileDevice && mode === 'tilt')) setMode('pointer');
-  if (mode === 'pointer') status.textContent = pointerHint();
+function startTilt() {
+  mode = 'tilt';
+  tiltFooter.hidden = false;
+  tiltAction.hidden = true;
+  tiltRecenter.hidden = true;
+  tiltStatus.textContent = 'Starting tilt…';
+  tilt.start();
 }
-updateTouchLabels();
+function initializeLayout() {
+  if (mobile()) {
+    if (mode === 'camera') tracking.stop();
+    desktopFooter.hidden = true;
+    mode = 'tilt';
+    if (tiltInitialized) return;
+    tiltInitialized = true;
+    tiltFooter.hidden = false;
+    if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' && !tiltPreviouslyGranted) {
+      tiltStatus.textContent = '';
+      tiltAction.textContent = 'Tap to enable tilt';
+      tiltAction.hidden = false;
+    } else {
+      startTilt();
+    }
+  } else {
+    if (mode === 'tilt') {
+      setMode('pointer');
+    }
+    tiltInitialized = false;
+    tiltFooter.hidden = true;
+    tiltRecenter.hidden = true;
+    desktopFooter.hidden = false;
+  }
+}
+tiltAction.addEventListener('click', startTilt);
+tiltRecenter.addEventListener('click', () => {
+  target.set(0, 0, 10);
+  tilt.recenter();
+});
+initializeLayout();
 touchQuery.addEventListener('change', () => {
-  updateTouchLabels();
+  initializeLayout();
   resize();
 });
 resize();
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
 window.addEventListener('pagehide', () => {
-  setMode('pointer', pointerHint());
+  if (mobile()) {
+    tilt.stop();
+    tiltInitialized = false;
+    tiltFooter.hidden = true;
+    tiltRecenter.hidden = true;
+    target.set(0, 0, 10);
+  } else {
+    setMode('pointer', pointerHint());
+  }
   view.copy(target);
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) initializeLayout();
 });
 renderer.setAnimationLoop(now => {
   const dt = Math.min((now - lastFrame) / 1000, .05);

@@ -16,6 +16,7 @@
     <span class="tagline">Sculpture Gallery</span>
   </div>
   <div class="actions">
+    <button class="circle" id="tilt-recenter" type="button" aria-label="Recenter tilt" title="Recenter tilt" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
     <button class="circle" id="preview-toggle" type="button" aria-label="Show camera preview" aria-pressed="false" aria-controls="preview" title="Show camera preview" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.2 10-6.2S22 12 22 12s-3.6 6.2-10 6.2S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
     <button class="circle" id="pause" type="button" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="pause-icon" d="M9 5v14M15 5v14"/></svg></button>
     <button class="circle" id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path id="fullscreen-icon" d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg></button>
@@ -26,13 +27,16 @@
     <span class="preview-eye" hidden></span><span class="preview-eye" hidden></span>
   </div>
 </aside>
-<footer class="controls">
+<footer class="controls" id="desktop-controls">
   <div class="segments" role="group" aria-label="Look around using">
     <button class="segment active" data-mode="pointer" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m5 3 14 10-7 1-3.5 6L5 3Z"/></svg>Pointer</button>
-    <button class="segment" data-mode="tilt" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(25 12 12)"><rect x="7.5" y="3" width="9" height="18" rx="2"/><path d="M11 18h2"/></g></svg>Tilt</button>
     <button class="segment" data-mode="camera" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Camera</button>
   </div>
   <div class="hint"><span id="status" role="status" aria-live="polite">Move your pointer to look around</span><button id="recenter" type="button" hidden>Recenter</button></div>
+</footer>
+<footer id="tilt-footer" class="controls tilt-footer" hidden>
+  <span id="tilt-status" role="status" aria-live="polite"></span>
+  <button id="tilt-enable" type="button" hidden>Tap to enable tilt</button>
 </footer>
 <script type="module" src="/main.js"></script>
 </body>
