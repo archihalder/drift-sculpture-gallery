@@ -26,6 +26,10 @@ For head tracking, select **Camera** and allow webcam access. Lean sideways or m
 
 Drift processes video in your browser. It never saves or uploads frames.
 
+## Rendering quality
+
+Drift uses hardware-accelerated WebGL where available. On phones and desktop browsers, it adjusts resolution based on frame times. A sustained slowdown lowers the resolution. Consistently smooth rendering gradually restores it, up to the display's native resolution and a pixel limit. The interface stays sharp.
+
 ## How the 3D effect works
 
 Three.js treats the screen as a window. The knot sits in front of it and the gallery walls sit behind it. As your viewpoint moves, they shift in opposite directions. This technique is called off-axis projection.
@@ -45,7 +49,7 @@ npm run dev
 
 Open the URL Vite prints. For phone testing, use HTTPS so the browser can access motion sensors.
 
-Run `npm test` to test calibration with simulated sensor readings.
+Run `npm test` to test calibration and adaptive resolution.
 
 ## Project structure
 
@@ -53,10 +57,11 @@ Run `npm test` to test calibration with simulated sensor readings.
 src/
   main.js       App entry point
   scene/        Gallery, sculptures and lighting
+  rendering/    Adaptive resolution
   tracking/     Phone tilt, face tracking and camera worker
   ui/           Styles and camera preview
 public/         Face model and WebAssembly runtime
-tests/          Calibration tests
+tests/          Calibration and rendering tests
 index.html      Page markup
 vite.config.js  Build configuration
 .github/workflows/deploy.yml  GitHub Pages deployment

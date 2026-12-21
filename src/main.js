@@ -4,6 +4,7 @@ import { world } from './scene/world.js';
 import { createTracking } from './tracking/tracking.js';
 import { createPreview } from './ui/preview.js';
 import { createTilt } from './tracking/tilt.js';
+import { createAdaptiveResolution, maximumPixelRatio } from './rendering/resolution.js';
 
 const tank = document.querySelector('#tank');
 const status = document.querySelector('#status');
@@ -48,6 +49,8 @@ let mode = 'pointer';
 let paused = false;
 let elapsed = 0;
 let lastFrame = performance.now();
+let previousFrameRendered = false;
+const resolution = createAdaptiveResolution();
 
 function setCamera() {
   camera.position.copy(view);
@@ -67,10 +70,9 @@ function setCamera() {
 
 function resize() {
   aspect = innerWidth / Math.max(1, innerHeight);
-  // The static mobile scene can use more of the display's native resolution.
-  // Limit the drawing buffer to 3 million pixels on very large/high-DPI screens.
-  const mobilePixelRatio = Math.min(3, Math.sqrt(3_000_000 / Math.max(1, innerWidth * innerHeight)));
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile() ? mobilePixelRatio : 1.75));
+  const maximum = maximumPixelRatio(innerWidth, innerHeight, window.devicePixelRatio, mobile());
+  renderer.setPixelRatio(resolution.setMaximum(maximum));
+  previousFrameRendered = false;
   renderer.setSize(innerWidth, innerHeight);
   if (!mobile()) {
     target.set(0, 0, 10);
@@ -257,7 +259,15 @@ touchQuery.addEventListener('change', () => {
 resize();
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
-renderer.domElement.addEventListener('webglcontextrestored', () => { layoutChanged = true; });
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  layoutChanged = true;
+  resolution.resetTiming();
+  previousFrameRendered = false;
+});
+document.addEventListener('visibilitychange', () => {
+  resolution.resetTiming();
+  previousFrameRendered = false;
+});
 window.addEventListener('pagehide', () => {
   if (mobile()) {
     tilt.stop();
@@ -274,15 +284,26 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) initializeLayout();
 });
 renderer.setAnimationLoop(now => {
-  const dt = Math.min((now - lastFrame) / 1000, .05);
+  const frameTime = now - lastFrame;
+  const dt = Math.min(frameTime / 1000, .05);
   lastFrame = now;
+  let resolutionChanged = false;
+  // Frame time is meaningful only when the previous callback drew the scene.
+  if (previousFrameRendered && !layoutChanged && !document.hidden) {
+    const nextRatio = resolution.sample(frameTime);
+    if (nextRatio !== null) {
+      renderer.setPixelRatio(nextRatio);
+      resolutionChanged = true;
+    }
+  }
+  previousFrameRendered = false;
   const mobileScene = mobile();
   if (!paused && !mobileScene) elapsed += dt;
   view.lerp(target, 1 - Math.exp(-dt * (mode === "pointer" ? 14 : 22)));
 
   // A stationary phone and stationary sculptures already have a valid frame.
   // Draw again as the smoothed viewpoint moves or the layout changes.
-  if (mobileScene && !layoutChanged && view.distanceToSquared(lastRenderedView) < 0.00000001) return;
+  if (mobileScene && !layoutChanged && !resolutionChanged && view.distanceToSquared(lastRenderedView) < 0.00000001) return;
   setCamera();
   update(mobileScene ? 0 : elapsed, aspect);
   const shadowInterval = touchQuery.matches ? 1000 / 15 : 1000 / 30;
@@ -292,5 +313,6 @@ renderer.setAnimationLoop(now => {
     layoutChanged = false;
   }
   renderer.render(scene, camera);
+  previousFrameRendered = true;
   lastRenderedView.copy(view);
 });
