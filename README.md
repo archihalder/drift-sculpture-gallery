@@ -1,5 +1,7 @@
 # Drift Sculpture Gallery
 
+[Open the live gallery](https://archihalder.github.io/drift-sculpture-gallery/)
+
 Drift turns the browser window into a view of a kinetic sculpture gallery. Move the pointer or drag across the scene to look around its animated sculptures.
 
 ## Run locally
