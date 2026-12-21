@@ -266,8 +266,8 @@ export function createTracking({ onPose, onStatus, onVideo, onEyes }) {
     if (!filtered) filtered = pose;
     else {
       const dt = Math.min(150, now - lastSampleAt);
-      const positionAlpha = 1 - Math.exp(-dt / 14);
-      const depthAlpha = 1 - Math.exp(-dt / 35);
+      const positionAlpha = 1 - Math.exp(-dt / 26);
+      const depthAlpha = 1 - Math.exp(-dt / 75);
       filtered.x += (pose.x - filtered.x) * positionAlpha;
       filtered.y += (pose.y - filtered.y) * positionAlpha;
       filtered.z += (pose.z - filtered.z) * depthAlpha;

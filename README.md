@@ -16,15 +16,21 @@ The sculptures stay still. Only tilt changes the view. If the view doesn't move,
 
 ## On desktop
 
-Move your pointer to look around. **Pause** freezes the sculptures so you can see how your movement changes the view.
+Move your pointer to look around.
 
-For head tracking, select **Camera** and allow webcam access. Lean sideways, move closer to enlarge the sculptures, or move back to see them retreat toward the rear wall. The sculptures keep their relative depth. Keep both eyes in frame. Drift follows your head position, so moving your gaze alone has little effect.
+For head tracking, select **Camera** and allow webcam access. The sculptures start slightly farther back in camera mode. Small movements near the center have a gentler effect. Lean sideways, move closer to enlarge the sculptures, or move back to see them retreat toward the rear wall. The sculptures keep their relative depth. Keep both eyes in frame. Drift follows your head position, so moving your gaze alone has little effect.
 
 - **Recenter** sets your current position as the center.
 - The **eye icon** toggles a mirrored preview. Two dots mark the outer corners of your eyes. If they disappear, move back into frame.
 - **Pointer** stops the camera. Hiding the preview keeps tracking active.
 
 Drift processes video in your browser. It never saves or uploads frames.
+
+## Performance
+
+Open **Settings** (sliders in the top bar) to show the **FPS meter** or **Render details**. Both start off. The meter counts frames drawn each second and shows the average time between frames. Render details show the drawing buffer size, pixel ratio, draw calls and triangles.
+
+On a stationary phone, Drift skips unchanged frames. The meter shows **Idle** until rendering resumes.
 
 ## Rendering quality
 

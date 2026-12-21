@@ -55,3 +55,20 @@ button:focus-visible{outline:2px solid #928576;outline-offset:4px}
 #tilt-status:empty{display:none}
 #tilt-feedback{position:fixed;z-index:3;pointer-events:none;top:50%;left:50%;margin:-24px 0 0 -24px;width:48px;height:48px;border:1px solid #fffaf0;border-radius:50%;box-shadow:0 0 0 1px #332f293d;display:grid;place-items:center}
 #tilt-feedback span{display:block;width:5px;height:5px;border-radius:50%;background:#fffaf0;box-shadow:0 0 1px 1px #332f293d}
+
+#performance,#metrics{
+  position:fixed;inset:auto;top:calc(max(30px,env(safe-area-inset-top)) + 54px);
+  margin:0;border:1px solid #524b4030;border-radius:14px;
+  background:#fffaf0ed;color:#292825;padding:12px 16px;
+}
+#performance{right:max(36px,env(safe-area-inset-right));font-size:14px}
+#performance label{display:flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}
+#performance input{accent-color:#88432e;width:17px;height:17px;margin:0}
+#metrics{left:max(36px,env(safe-area-inset-left));z-index:2;pointer-events:none;white-space:pre;font:12px/1.6 ui-monospace,monospace}
+@media(max-width:700px){.tagline,.divider{display:none}}
+@media(max-width:540px),(max-height:480px){
+  #performance,#metrics{top:calc(max(22px,env(safe-area-inset-top)) + 50px)}
+  #performance{right:max(20px,env(safe-area-inset-right))}
+  #metrics{left:max(20px,env(safe-area-inset-left))}
+}
+@media(max-width:365px){.actions{gap:4px}.brand{padding:0 8px}.mark{display:none}}

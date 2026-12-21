@@ -1,7 +1,8 @@
+import { createMetrics } from './ui/metrics.js';
 import './ui/style.css';
 import * as THREE from 'three';
 import { world } from './scene/world.js';
-import { cameraDepth, neutralCameraZ, neutralKnotZ } from './scene/depth.js';
+import { restingKnotZ, cameraDepth, neutralCameraZ, neutralKnotZ } from './scene/depth.js';
 import { createTracking } from './tracking/tracking.js';
 import { createPreview } from './ui/preview.js';
 import { createTilt } from './tracking/tilt.js';
@@ -10,7 +11,6 @@ import { createAdaptiveResolution, maximumPixelRatio } from './rendering/resolut
 const tank = document.querySelector('#tank');
 const status = document.querySelector('#status');
 const recenter = document.querySelector('#recenter');
-const pause = document.querySelector('#pause');
 const fullscreen = document.querySelector('#fullscreen');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 const touchQuery = matchMedia("(pointer: coarse)");
@@ -38,6 +38,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 tank.appendChild(renderer.domElement);
+const metrics = createMetrics(renderer);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#d8d5cf');
 const camera = new THREE.PerspectiveCamera(45, 1, .1, 100);
@@ -47,14 +48,11 @@ const lastRenderedView = view.clone();
 const update = world(scene);
 let aspect = 1;
 let mode = 'pointer';
-let paused = false;
 let elapsed = 0;
 let lastFrame = performance.now();
 let previousFrameRendered = false;
 let knotZ = neutralKnotZ;
 let targetKnotZ = neutralKnotZ;
-let shadowKnotZ = neutralKnotZ;
-let shadowCameraZ = neutralCameraZ;
 const resolution = createAdaptiveResolution();
 
 function setCamera() {
@@ -82,7 +80,10 @@ function resize() {
   if (!mobile()) {
     target.set(0, 0, 10);
     view.copy(target);
-    if (mode === 'camera') tracking.recenter();
+    if (mode === 'camera') {
+      targetKnotZ = restingKnotZ;
+      tracking.recenter();
+    }
   }
   layoutChanged = true;
   setCamera();
@@ -115,13 +116,12 @@ const tracking = createTracking({
   onPose(pose) {
     const dx = pose.x / 20;
     const dy = pose.y / 15;
-    const base = Math.min(20, 14 * aspect);
-    const boost = Math.max(0, 19 * aspect - base) * Math.min(1, Math.abs(dx) / .32) ** 2;
+    const base = Math.min(16, 11 * aspect);
     const depth = cameraDepth(pose.z);
     targetKnotZ = depth.knotZ;
     target.set(
-      dx * (base + boost),
-      dy * 17,
+      dx * base,
+      dy * 13,
       depth.cameraZ
     );
   },
@@ -170,7 +170,10 @@ function setMode(next, message) {
     segment.classList.toggle('active', active);
     segment.setAttribute('aria-pressed', String(active));
   }
-  if (next === 'camera') tracking.start();
+  if (next === 'camera') {
+    targetKnotZ = restingKnotZ;
+    tracking.start();
+  }
   else if (next === 'tilt') startTilt();
   else {
     status.textContent = message || pointerHint();
@@ -179,16 +182,11 @@ function setMode(next, message) {
 segments.forEach(segment => segment.addEventListener('click', () => setMode(segment.dataset.mode)));
 recenter.addEventListener('click', () => {
   target.set(0, 0, 10);
-  if (mode === 'camera') tracking.recenter();
+  if (mode === 'camera') {
+    targetKnotZ = restingKnotZ;
+    tracking.recenter();
+  }
   if (mode === 'tilt') tilt.recenter();
-});
-pause.addEventListener('click', () => {
-  paused = !paused;
-  const label = paused ? 'Resume animation' : 'Pause animation';
-  pause.title = label;
-  pause.setAttribute('aria-label', label);
-  pause.setAttribute('aria-pressed', String(paused));
-  document.querySelector('#pause-icon').setAttribute('d', paused ? 'M9 5 19 12 9 19Z' : 'M9 5v14M15 5v14');
 });
 fullscreen.addEventListener('click', async () => {
   try {
@@ -215,7 +213,6 @@ function startTilt() {
   tilt.start();
 }
 function initializeLayout() {
-  pause.hidden = mobile();
   layoutChanged = true;
   if (mobile()) {
     if (mode === 'camera') tracking.stop();
@@ -307,7 +304,7 @@ renderer.setAnimationLoop(now => {
   }
   previousFrameRendered = false;
   const mobileScene = mobile();
-  if (!paused && !mobileScene) elapsed += dt;
+  if (!mobileScene) elapsed += dt;
   const positionAlpha = 1 - Math.exp(-dt * (mode === "pointer" ? 14 : 22));
   view.lerp(target, positionAlpha);
   knotZ = THREE.MathUtils.lerp(knotZ, targetKnotZ, positionAlpha);
@@ -318,15 +315,13 @@ renderer.setAnimationLoop(now => {
   setCamera();
   update(mobileScene ? 0 : elapsed, aspect, mobileScene ? neutralKnotZ : knotZ, mobileScene ? neutralCameraZ : view.z);
   const shadowInterval = touchQuery.matches ? 1000 / 15 : 1000 / 30;
-  const depthChanged = Math.abs(knotZ - shadowKnotZ) > 0.005 || Math.abs(view.z - shadowCameraZ) > 0.005;
-  if (layoutChanged || (!mobileScene && (!paused || depthChanged) && now - lastShadowFrame >= shadowInterval)) {
+  if (layoutChanged || (!mobileScene && now - lastShadowFrame >= shadowInterval)) {
     renderer.shadowMap.needsUpdate = true;
     lastShadowFrame = now;
-    shadowKnotZ = knotZ;
-    shadowCameraZ = view.z;
     layoutChanged = false;
   }
   renderer.render(scene, camera);
+  metrics.frame();
   previousFrameRendered = true;
   lastRenderedView.copy(view);
 });

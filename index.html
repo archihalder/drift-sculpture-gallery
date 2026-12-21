@@ -16,12 +16,22 @@
     <span class="tagline">Sculpture Gallery</span>
   </div>
   <div class="actions">
+    <button class="circle" id="settings" type="button" popovertarget="performance" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+      </svg>
+    </button>
     <button class="circle" id="tilt-recenter" type="button" aria-label="Recenter tilt" title="Recenter tilt" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
     <button class="circle" id="preview-toggle" type="button" aria-label="Show camera preview" aria-pressed="false" aria-controls="preview" title="Show camera preview" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.2 10-6.2S22 12 22 12s-3.6 6.2-10 6.2S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
-    <button class="circle" id="pause" type="button" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="pause-icon" d="M9 5v14M15 5v14"/></svg></button>
     <button class="circle" id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path id="fullscreen-icon" d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg></button>
   </div>
 </header>
+<section id="performance" popover aria-label="Performance settings">
+  <strong>Performance</strong>
+  <label><input type="checkbox" id="fps"> FPS meter</label>
+  <label><input type="checkbox" id="details"> Render details</label>
+</section>
+<div id="metrics" hidden></div>
 <aside id="preview" aria-label="Mirrored camera preview" hidden>
   <div class="preview-markers" aria-hidden="true">
     <span class="preview-eye" hidden></span><span class="preview-eye" hidden></span>

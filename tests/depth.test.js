@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cameraDepth, neutralCameraZ, neutralKnotZ, sculptureDepth } from '../src/scene/depth.js';
+import { restingKnotZ, cameraDepth, neutralCameraZ, neutralKnotZ, sculptureDepth } from '../src/scene/depth.js';
 
 const size = ({cameraZ, knotZ}) => cameraZ / (cameraZ - knotZ);
 
-test('calibrated camera position preserves the original view', () => {
+test('calibrated camera position starts farther back', () => {
   const depth = cameraDepth(10);
   assert.ok(Math.abs(depth.cameraZ - neutralCameraZ) < 1e-9);
-  assert.ok(Math.abs(depth.knotZ - neutralKnotZ) < 1e-9);
+  assert.ok(Math.abs(depth.knotZ - restingKnotZ) < 1e-9);
 });
 
 test('projected size increases continuously as the viewer approaches', () => {
@@ -36,7 +36,7 @@ test('extreme distances preserve clearance from the camera and wall', () => {
 
 test('invalid estimates return neutral pose', () => {
   for (const distance of [0, -1, NaN, Infinity]) {
-    assert.deepEqual(cameraDepth(distance), {cameraZ: neutralCameraZ, knotZ: neutralKnotZ});
+    assert.deepEqual(cameraDepth(distance), {cameraZ: neutralCameraZ, knotZ: restingKnotZ});
   }
 });
 
@@ -62,5 +62,18 @@ test('all sculptures grow and shrink with viewer distance without crossing one a
 test('all sculptures retain the original arrangement at the neutral distance', () => {
   for (const homeZ of sculptureHomeDepths) {
     assert.ok(Math.abs(sculptureDepth(homeZ, neutralCameraZ, neutralKnotZ) - homeZ) < 1e-9);
+  }
+});
+
+test('camera starts every sculpture farther back and softens small distance fluctuations', () => {
+  for (const home of sculptureHomeDepths) {
+    const projected = distance => {
+      const { cameraZ, knotZ } = cameraDepth(distance);
+      return cameraZ / (cameraZ - sculptureDepth(home, cameraZ, knotZ));
+    };
+    assert.ok(projected(10) < neutralCameraZ / (neutralCameraZ - home));
+    for (const distance of [9.9, 10.1]) {
+      assert.ok(Math.abs(projected(distance) / projected(10) - 1) < 0.006);
+    }
   }
 });
