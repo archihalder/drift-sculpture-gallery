@@ -1,9 +1,9 @@
-import './style.css';
+import './ui/style.css';
 import * as THREE from 'three';
-import { world } from './world.js';
-import { createTracking } from './tracking.js';
-import { createPreview } from './preview.js';
-import { createTilt } from './tilt.js';
+import { world } from './scene/world.js';
+import { createTracking } from './tracking/tracking.js';
+import { createPreview } from './ui/preview.js';
+import { createTilt } from './tracking/tilt.js';
 
 const tank = document.querySelector('#tank');
 const status = document.querySelector('#status');

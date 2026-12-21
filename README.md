@@ -45,7 +45,21 @@ npm run dev
 
 Open the URL Vite prints. For phone testing, use HTTPS so the browser can access motion sensors.
 
-Run `node tilt-check.mjs` to test calibration with simulated sensor readings.
+Run `npm test` to test calibration with simulated sensor readings.
+
+## Project structure
+
+```text
+src/
+  main.js       App entry point
+  scene/        Gallery, sculptures and lighting
+  tracking/     Phone tilt, face tracking and camera worker
+  ui/           Styles and camera preview
+public/         Face model and WebAssembly runtime
+tests/          Calibration tests
+index.html      Page markup
+vite.config.js  Build configuration
+```
 
 ## Publish
 

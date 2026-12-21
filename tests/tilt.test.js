@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
-import { createTilt } from './tilt.js';
+import { createTilt } from '../src/tracking/tilt.js';
 
 globalThis.window = new EventTarget();
 window.DeviceOrientationEvent = class {};
