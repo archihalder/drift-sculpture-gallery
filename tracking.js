@@ -7,7 +7,7 @@ const modelOptions = {
   minFacePresenceConfidence: 0.5
 };
 
-export function createTracking({ onPose, onStatus }) {
+export function createTracking({ onPose, onStatus, onVideo, onEyes }) {
   let stream;
   let video;
   let worker;
@@ -29,6 +29,7 @@ export function createTracking({ onPose, onStatus }) {
 
   function recenter() {
     calibration++;
+    onEyes?.(null);
     origin = undefined;
     filtered = undefined;
     onPose({ x: 0, y: 0, z: 10 });
@@ -52,6 +53,8 @@ export function createTracking({ onPose, onStatus }) {
     }
     video = undefined;
     stream = undefined;
+    onVideo?.(null);
+    onEyes?.(null);
     origin = undefined;
     filtered = undefined;
     lastVideoTime = -1;
@@ -105,6 +108,10 @@ export function createTracking({ onPose, onStatus }) {
       video.srcObject = stream;
       video.addEventListener('resize', recenter);
       stream.getVideoTracks().forEach(track => track.addEventListener('ended', () => fail(run)));
+      await video.play();
+      if (run !== generation) return;
+      onVideo?.(video);
+      // Attaching the preview can interrupt playback on some browsers.
       await video.play();
       if (run !== generation) return;
       onStatus('Starting face tracking…');
@@ -227,10 +234,12 @@ export function createTracking({ onPose, onStatus }) {
 
   function processEyes(eyes) {
     const now = performance.now();
+    onEyes?.(eyes || null);
     if (!eyes) {
-      if (now - lastFaceAt > 450) {
+      const missingFor = now - lastFaceAt;
+      if (missingFor > 200) onStatus('Look toward your camera');
+      if (missingFor > 850) {
         filtered = undefined;
-        onStatus('Look toward your camera');
         onPose({ x: 0, y: 0, z: 10 });
       }
       return;

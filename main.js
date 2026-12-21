@@ -2,6 +2,8 @@ import './style.css';
 import * as THREE from 'three';
 import { world } from './world.js';
 import { createTracking } from './tracking.js';
+import { createPreview } from './preview.js';
+import { createTilt } from './tilt.js';
 
 const tank = document.querySelector('#tank');
 const status = document.querySelector('#status');
@@ -10,7 +12,10 @@ const pause = document.querySelector('#pause');
 const fullscreen = document.querySelector('#fullscreen');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 const touchQuery = matchMedia("(pointer: coarse)");
-const pointerHint = () => touchQuery.matches ? "Drag to look around" : "Move your pointer to look around";
+const mobilePlatform = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const mobile = () => mobilePlatform || (navigator.maxTouchPoints > 0 && touchQuery.matches);
+const pointerHint = () => mobile() ? "Drag to look around" : "Move your pointer to look around";
 let lastShadowFrame = -Infinity;
 let layoutChanged = true;
 renderer.shadowMap.enabled = true;
@@ -55,6 +60,7 @@ function resize() {
   target.set(0, 0, 10);
   view.copy(target);
   if (mode === 'camera') tracking.recenter();
+  if (mode === 'tilt') tilt.recenter();
   layoutChanged = true;
   setCamera();
 }
@@ -81,11 +87,15 @@ tank.addEventListener('pointercancel', () => {
 });
 
 const tracking = createTracking({
+  ...createPreview(),
   onPose(pose) {
-    const horizontalLimit = Math.min(3, 1.85 * aspect);
+    const dx = pose.x / 20;
+    const dy = pose.y / 15;
+    const base = Math.min(20, 14 * aspect);
+    const boost = Math.max(0, 19 * aspect - base) * Math.min(1, Math.abs(dx) / .32) ** 2;
     target.set(
-      THREE.MathUtils.clamp(pose.x, -horizontalLimit, horizontalLimit),
-      THREE.MathUtils.clamp(pose.y, -1.85, 1.85),
+      dx * (base + boost),
+      dy * 17,
       THREE.MathUtils.clamp(pose.z, 8.7, 14)
     );
   },
@@ -94,28 +104,41 @@ const tracking = createTracking({
     else if (status.textContent !== message) status.textContent = message;
   }
 });
+const tilt = createTilt({
+  onPose({x,y}) {
+    if (mode === 'tilt') target.set(x * Math.min(9, 5.5 * aspect), y * 4.3, 10);
+  },
+  onStatus(message, failed) {
+    if (mode !== 'tilt') return;
+    if (failed) setMode('pointer', message);
+    else if (status.textContent !== message) status.textContent = message;
+  }
+});
 const segments = [...document.querySelectorAll('[data-mode]')];
 
 function setMode(next, message) {
   if (mode === next && !message) return;
+  if (mode === 'camera') tracking.stop();
+  if (mode === 'tilt') tilt.stop();
   mode = next;
   target.set(0, 0, 10);
-  recenter.hidden = next !== 'camera';
+  recenter.hidden = next === 'pointer';
   for (const segment of segments) {
     const active = segment.dataset.mode === next;
     segment.classList.toggle('active', active);
     segment.setAttribute('aria-pressed', String(active));
   }
   if (next === 'camera') tracking.start();
+  else if (next === 'tilt') tilt.start();
   else {
-    tracking.stop();
     status.textContent = message || pointerHint();
   }
 }
 segments.forEach(segment => segment.addEventListener('click', () => setMode(segment.dataset.mode)));
 recenter.addEventListener('click', () => {
   target.set(0, 0, 10);
-  tracking.recenter();
+  if (mode === 'camera') tracking.recenter();
+  if (mode === 'tilt') tilt.recenter();
 });
 pause.addEventListener('click', () => {
   paused = !paused;
@@ -143,7 +166,11 @@ document.addEventListener('fullscreenchange', () => {
 if (!document.fullscreenEnabled) fullscreen.hidden = true;
 function updateTouchLabels() {
   const button = segments.find(segment => segment.dataset.mode === 'pointer');
-  button.lastChild.textContent = touchQuery.matches ? 'Touch' : 'Pointer';
+  const mobileDevice = mobile();
+  button.lastChild.textContent = mobileDevice ? 'Touch' : 'Pointer';
+  segments.find(segment => segment.dataset.mode === 'camera').hidden = mobileDevice;
+  segments.find(segment => segment.dataset.mode === 'tilt').hidden = !mobileDevice;
+  if ((mobileDevice && mode === 'camera') || (!mobileDevice && mode === 'tilt')) setMode('pointer');
   if (mode === 'pointer') status.textContent = pointerHint();
 }
 updateTouchLabels();
@@ -155,7 +182,6 @@ resize();
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
 window.addEventListener('pagehide', () => {
-  tracking.stop();
   setMode('pointer', pointerHint());
   view.copy(target);
 });
@@ -163,7 +189,7 @@ renderer.setAnimationLoop(now => {
   const dt = Math.min((now - lastFrame) / 1000, .05);
   lastFrame = now;
   if (!paused) elapsed += dt;
-  view.lerp(target, 1 - Math.exp(-dt * (mode === "camera" ? 22 : 14)));
+  view.lerp(target, 1 - Math.exp(-dt * (mode === "pointer" ? 14 : 22)));
   setCamera();
   update(elapsed, aspect);
   const shadowInterval = touchQuery.matches ? 1000 / 15 : 1000 / 30;

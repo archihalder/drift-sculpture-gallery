@@ -10,9 +10,13 @@ Use Node.js 22.12 or later. Run `npm ci` once after cloning, then `npm run dev`.
 
 The original aquarium is available at `/aquarium/` on the development server only.
 
-## Try head tracking
+## On a phone
 
-Sit facing the webcam. Choose Camera and allow camera access. Keep both eyes in view and lean slowly sideways. Watch the space between the sculptures and the gallery walls shift with your viewpoint. Move closer to see more of the scene around the edges. Choose Pointer to stop the camera.
+Drag in Touch mode or tap Tilt and allow motion access if prompted. Hold your phone comfortably, then tilt to look around. Tap Recenter to set a new resting angle. If sensors are unavailable, use Touch. Neither phone mode needs the camera.
+
+## Desktop head tracking
+
+Sit facing the webcam. Choose Camera and allow camera access. Keep both eyes in view and lean slowly sideways. Watch the space between the sculptures and the gallery walls shift with your viewpoint. Move closer to see more of the scene around the edges. Use the eye button for a mirrored preview with markers at the outer corners of your eyes. Choose Pointer to stop the camera.
 
 MediaPipe estimates the position of your head using the midpoint between your eyes and their apparent separation. Looking to one side while holding still has little effect. The browser processes video locally. Drift never saves or uploads frames. Camera access requires localhost or HTTPS.
 
