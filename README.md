@@ -43,7 +43,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. The original aquarium is available at `/aquarium/` on the development server. For phone testing, use HTTPS so the browser can access motion sensors.
+Open the URL Vite prints. For phone testing, use HTTPS so the browser can access motion sensors.
 
 Run `node tilt-check.mjs` to test calibration with simulated sensor readings.
 
