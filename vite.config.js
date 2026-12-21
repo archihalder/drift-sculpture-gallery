@@ -1,1 +1,1 @@
-export default { worker: { rollupOptions: { output: { inlineDynamicImports: true } } } };
+export default { worker: { rolldownOptions: { output: { codeSplitting: false } } } };

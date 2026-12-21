@@ -47,7 +47,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. For phone testing, use HTTPS so the browser can access motion sensors.
+Open the URL Vite prints. Development and production builds copy the WebAssembly runtime from the installed MediaPipe version. For phone testing, use HTTPS so the browser can access motion sensors.
 
 Run `npm test` to test calibration and adaptive resolution.
 
@@ -60,7 +60,8 @@ src/
   rendering/    Adaptive resolution
   tracking/     Phone tilt, face tracking and camera worker
   ui/           Styles and camera preview
-public/         Face model and WebAssembly runtime
+public/         Face model and generated WebAssembly runtime
+scripts/        Copy MediaPipe runtime from installed package
 tests/          Calibration and rendering tests
 index.html      Page markup
 vite.config.js  Build configuration
