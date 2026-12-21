@@ -97,7 +97,8 @@ export function gallery(scene) {
   key.position.set(-5.5,9,8);
   key.target.position.set(.5,-2,-5.5);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048,2048);
+  const shadowSize = matchMedia("(pointer: coarse)").matches ? 1024 : 2048;
+  key.shadow.mapSize.set(shadowSize,shadowSize);
   key.shadow.camera.left = -12;
   key.shadow.camera.right = 12;
   key.shadow.camera.top = 12;

@@ -9,8 +9,12 @@ const recenter = document.querySelector('#recenter');
 const pause = document.querySelector('#pause');
 const fullscreen = document.querySelector('#fullscreen');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+const touchQuery = matchMedia("(pointer: coarse)");
+const pointerHint = () => touchQuery.matches ? "Drag to look around" : "Move your pointer to look around";
+let lastShadowFrame = -Infinity;
+let layoutChanged = true;
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -46,23 +50,29 @@ function setCamera() {
 
 function resize() {
   aspect = innerWidth / Math.max(1, innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, touchQuery.matches ? 1.25 : 1.75));
   renderer.setSize(innerWidth, innerHeight);
+  target.set(0, 0, 10);
+  view.copy(target);
+  if (mode === 'camera') tracking.recenter();
+  layoutChanged = true;
   setCamera();
 }
-resize();
-window.addEventListener('resize', resize);
 
 function pointer(event) {
-  if (mode !== 'pointer') return;
+  if (mode !== 'pointer' || (event.pointerType === 'touch' && event.buttons === 0)) return;
   const horizontalLimit = Math.min(3, 1.85 * aspect);
   target.set(
-    THREE.MathUtils.clamp((event.clientX / innerWidth * 2 - 1) * 3, -horizontalLimit, horizontalLimit),
-    THREE.MathUtils.clamp((1 - event.clientY / innerHeight * 2) * 2.4, -1.85, 1.85),
+    (event.clientX / innerWidth * 2 - 1) * horizontalLimit,
+    (1 - event.clientY / innerHeight * 2) * 1.85,
     10
   );
 }
 tank.addEventListener('pointermove', pointer);
-tank.addEventListener('pointerdown', pointer);
+tank.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch') tank.setPointerCapture(event.pointerId);
+  pointer(event);
+});
 tank.addEventListener('pointerleave', () => {
   if (mode === 'pointer') target.set(0, 0, 10);
 });
@@ -99,7 +109,7 @@ function setMode(next, message) {
   if (next === 'camera') tracking.start();
   else {
     tracking.stop();
-    status.textContent = message || 'Move your pointer to look around';
+    status.textContent = message || pointerHint();
   }
 }
 segments.forEach(segment => segment.addEventListener('click', () => setMode(segment.dataset.mode)));
@@ -131,13 +141,36 @@ document.addEventListener('fullscreenchange', () => {
   document.querySelector('#fullscreen-icon').setAttribute('d', active ? 'M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4' : 'M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5');
 });
 if (!document.fullscreenEnabled) fullscreen.hidden = true;
-window.addEventListener('pagehide', () => tracking.stop());
+function updateTouchLabels() {
+  const button = segments.find(segment => segment.dataset.mode === 'pointer');
+  button.lastChild.textContent = touchQuery.matches ? 'Touch' : 'Pointer';
+  if (mode === 'pointer') status.textContent = pointerHint();
+}
+updateTouchLabels();
+touchQuery.addEventListener('change', () => {
+  updateTouchLabels();
+  resize();
+});
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+window.addEventListener('pagehide', () => {
+  tracking.stop();
+  setMode('pointer', pointerHint());
+  view.copy(target);
+});
 renderer.setAnimationLoop(now => {
   const dt = Math.min((now - lastFrame) / 1000, .05);
   lastFrame = now;
   if (!paused) elapsed += dt;
-  view.lerp(target, 1 - Math.exp(-dt * 14));
+  view.lerp(target, 1 - Math.exp(-dt * (mode === "camera" ? 22 : 14)));
   setCamera();
   update(elapsed, aspect);
+  const shadowInterval = touchQuery.matches ? 1000 / 15 : 1000 / 30;
+  if (layoutChanged || (!paused && now - lastShadowFrame >= shadowInterval)) {
+    renderer.shadowMap.needsUpdate = true;
+    lastShadowFrame = now;
+    layoutChanged = false;
+  }
   renderer.render(scene, camera);
 });
