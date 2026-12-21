@@ -2,26 +2,54 @@
 
 [Open the live gallery](https://archihalder.github.io/drift-sculpture-gallery/)
 
-Drift turns the browser window into a view of a kinetic sculpture gallery. Move the pointer or drag across the scene to look around its animated sculptures.
+Drift is an interactive 3D gallery built around a floating terracotta knot. Change your viewpoint to see smaller sculptures disappear behind the knot and reappear through its loops.
+
+**Try this first.** Pause the animation, then move your pointer or drag across the scene. Watch how the knot and the back wall move in opposite directions. Pause freezes the sculptures while you keep control of the view.
+
+## Controls
+
+| Device | Default | Optional |
+| --- | --- | --- |
+| Phone | **Touch** · Drag across the gallery. | **Tilt** · Turn your phone to change the view. |
+| Desktop | **Pointer** · Move your cursor across the gallery. | **Camera** · Lean sideways, up, down or closer to the screen. |
+
+Use **Recenter** in Tilt or Camera mode to make your current position the center of the view. The fullscreen button appears in browsers that support it.
+
+### Phone tilt
+
+Hold your phone at a comfortable angle, tap **Tilt** and allow motion access if prompted. Start with a small tilt in either direction. The view follows the phone's orientation, so moving your head while holding the phone still won't change the scene.
+
+Drift recalibrates when you rotate between portrait and landscape. If motion access is unavailable or denied, you can still drag in **Touch** mode. Neither phone mode uses the camera.
+
+### Desktop head tracking
+
+Face your webcam, select **Camera** and allow access. Keep both eyes in frame as you lean. Drift tracks your head position using the outer corners of your eyes. Moving your gaze alone has little effect.
+
+The **eye icon** in the upper right toggles a mirrored camera preview. It starts hidden. Two dots show the tracked eye landmarks. If the dots disappear, move back into the camera's view. If the dots stay visible while the knot moves partly offscreen, that's the intended perspective effect.
+
+Hiding the preview keeps tracking active. Switch to **Pointer** to stop the camera. Drift processes video locally in your browser and never records or uploads frames.
+
+## How the 3D effect works
+
+Drift uses a technique called fish tank VR. Three.js treats the screen as a fixed window into the scene. An off-axis perspective projection changes the viewing angle as you move. The knot sits in front of the virtual window and the walls sit behind it, so they shift in opposite directions.
+
+On desktop, MediaPipe estimates lateral movement from the midpoint between the eyes and distance from their apparent separation. A Web Worker runs face detection separately from rendering where supported. On phones, the browser's device orientation data sets the viewpoint relative to the angle you calibrated.
 
 ## Run locally
 
-Use Node.js 22.12 or later. Run `npm ci` once after cloning, then `npm run dev`. Open the local address Vite prints in a WebGL 2 browser.
+Use Node.js 22.12 or later, npm and a browser with WebGL 2.
 
-The original aquarium is available at `/aquarium/` on the development server only.
+```sh
+git clone https://github.com/archihalder/drift-sculpture-gallery.git
+cd drift-sculpture-gallery
+npm ci
+npm run dev
+```
 
-## On a phone
+Open the local URL Vite prints. The original aquarium is available at `/aquarium/` on the development server. For phone sensor testing, use the HTTPS gallery link above. A local network address served over plain HTTP may block motion access.
 
-Drag in Touch mode or tap Tilt and allow motion access if prompted. Hold your phone comfortably, then tilt to look around. Tap Recenter to set a new resting angle. If sensors are unavailable, use Touch. Neither phone mode needs the camera.
+## Build and publish
 
-## Desktop head tracking
+Run `npm run build` to generate the static site in `dist/`. Run `npx vite preview` to check the production build locally.
 
-Sit facing the webcam. Choose Camera and allow camera access. Keep both eyes in view and lean slowly sideways. Watch the space between the sculptures and the gallery walls shift with your viewpoint. Move closer to see more of the scene around the edges. Use the eye button for a mirrored preview with markers at the outer corners of your eyes. Choose Pointer to stop the camera.
-
-MediaPipe estimates the position of your head using the midpoint between your eyes and their apparent separation. Looking to one side while holding still has little effect. The browser processes video locally. Drift never saves or uploads frames. Camera access requires localhost or HTTPS.
-
-## How it works
-
-The renderer treats the screen as a fixed rectangle in 3D space. The camera moves with the viewer and projects through that rectangle using an asymmetric perspective frustum. Objects on the screen plane stay in place, while objects at different depths shift by different amounts.
-
-Run `npm run build` to produce a static site in `dist/`. Serve the directory over HTTPS. Asset paths are relative so the gallery also works under a GitHub Pages project path. The public directory contains the [MediaPipe Face Landmarker model](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) and the WebAssembly runtime from the installed @mediapipe/tasks-vision package.
+GitHub Pages serves the root of the `gh-pages` branch. The source lives on `main`. To publish a new build, deploy the contents of `dist/` to `gh-pages`. Keep the generated worker, the [MediaPipe Face Landmarker model](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) and the WebAssembly files together with the site.
