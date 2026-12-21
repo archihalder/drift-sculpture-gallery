@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d8d5cf">
 <title>Drift Sculpture Gallery</title>
-  <script type="module" crossorigin src="./assets/index-CnzYQI3V.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BHF_uvSV.css">
+  <script type="module" crossorigin src="./assets/index-C4kGmWtw.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DBqH-TYF.css">
 </head>
 <body>
 <main id="tank" aria-label="Interactive kinetic sculpture gallery"></main>
@@ -36,9 +36,10 @@
   </div>
   <div class="hint"><span id="status" role="status" aria-live="polite">Move your pointer to look around</span><button id="recenter" type="button" hidden>Recenter</button></div>
 </footer>
-<footer id="tilt-footer" class="controls tilt-footer" hidden>
-  <span id="tilt-status" role="status" aria-live="polite"></span>
-  <button id="tilt-enable" type="button" hidden>Tap to enable tilt</button>
+<footer id="tilt-footer" class="tilt-footer" hidden>
+  <button id="tilt-enable" type="button" aria-describedby="tilt-status" hidden><span id="tilt-action-label">Tap anywhere to begin</span></button>
+  <div class="tilt-copy"><span id="tilt-status" role="status" aria-live="polite"></span></div>
 </footer>
+<div id="tilt-feedback" aria-hidden="true" hidden><span></span></div>
 </body>
 </html>
