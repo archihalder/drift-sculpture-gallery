@@ -277,5 +277,5 @@ export function createTracking({ onPose, onStatus, onVideo, onEyes }) {
     onStatus('Move your head to look around');
   }
 
-  return { start, stop, recenter };
+  return { start, stop, recenter, isActive: () => !!stream };
 }

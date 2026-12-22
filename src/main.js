@@ -19,6 +19,7 @@ function createRenderer() {
     document.querySelector('#webgl-fallback').hidden = false;
     document.querySelector('.toolbar').hidden = true;
     document.querySelector('#desktop-controls').hidden = true;
+    document.querySelector('#performance').hidden = true;
     return null;
   }
 }
@@ -46,6 +47,7 @@ function startGallery(renderer) {
   let paused = document.hidden;
   let pageHidden = false;
   let resumeTilt = false;
+  let resumeCamera = false;
   let activeTouch;
   let lastShadowFrame = -Infinity;
   let layoutChanged = true;
@@ -72,9 +74,24 @@ function startGallery(renderer) {
   let firstFrameDrawn = false;
   let cadenceSamples = [];
   let cadenceStart;
+  let cadenceProbeTimer;
   let knotZ = neutralKnotZ;
   let targetKnotZ = neutralKnotZ;
   const resolution = createAdaptiveResolution();
+
+  function probeCadence() {
+    clearTimeout(cadenceProbeTimer);
+    cadenceProbeTimer = undefined;
+    if (!firstFrameDrawn || paused || document.hidden) return;
+    cadenceSamples = [];
+    cadenceStart = undefined;
+  }
+
+  function scheduleCadenceProbe() {
+    if (!firstFrameDrawn || paused || document.hidden) return;
+    clearTimeout(cadenceProbeTimer);
+    cadenceProbeTimer = setTimeout(probeCadence, 250);
+  }
 
   function setCamera() {
     camera.position.copy(view);
@@ -213,7 +230,10 @@ function startGallery(renderer) {
   function setMode(next, message) {
     if (mode === next && !message) return;
     if (mobile() && next === 'camera') return;
-    if (mode === 'camera') tracking.stop();
+    if (mode === 'camera') {
+      tracking.stop();
+      resumeCamera = false;
+    }
     if (mode === 'tilt') {
       tilt.stop();
       resumeTilt = false;
@@ -328,10 +348,17 @@ function startGallery(renderer) {
   touchQuery.addEventListener('change', () => {
     initializeLayout();
     resize();
+    scheduleCadenceProbe();
   });
   resize();
-  window.addEventListener('resize', resize);
-  window.addEventListener('orientationchange', resize);
+  window.addEventListener('resize', () => {
+    resize();
+    scheduleCadenceProbe();
+  });
+  window.addEventListener('orientationchange', () => {
+    resize();
+    scheduleCadenceProbe();
+  });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     layoutChanged = true;
     resolution.resetTiming();
@@ -344,12 +371,15 @@ function startGallery(renderer) {
     resolution.resetTiming();
     previousFrameRendered = false;
     lastFrame = undefined;
-    if (cadenceSamples) {
-      cadenceSamples.length = 0;
-      cadenceStart = undefined;
-    }
+    clearTimeout(cadenceProbeTimer);
+    cadenceProbeTimer = undefined;
+    cadenceSamples = [];
+    cadenceStart = undefined;
     if (paused) {
-      if (mode === 'camera') tracking.stop();
+      if (mode === 'camera') {
+        resumeCamera = tracking.isActive();
+        tracking.stop();
+      }
       if (mode === 'tilt') {
         resumeTilt = tilt.isActive();
         tilt.stop();
@@ -361,9 +391,14 @@ function startGallery(renderer) {
     }
     initializeLayout();
     resize();
-    if (mode === 'camera') tracking.start();
+    if (firstFrameDrawn) probeCadence();
+    if (mode === 'camera') {
+      if (resumeCamera) tracking.start();
+      else setMode('pointer', 'Camera start was interrupted. Select Camera to try again.');
+    }
     if (mode === 'tilt' && resumeTilt) tilt.resume();
     resumeTilt = false;
+    resumeCamera = false;
   }
 
   document.addEventListener('visibilitychange', syncLifecycle);
