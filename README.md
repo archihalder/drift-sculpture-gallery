@@ -6,13 +6,15 @@ Look through the loops of the terracotta knot. As you change your viewpoint, the
 
 ## On a phone
 
-1. Hold your phone at a comfortable angle. If you see **Tap anywhere to begin**, tap the screen and allow motion access.
+1. Hold your phone at a comfortable angle. If you see **Tap anywhere to begin**, tap the screen and allow motion access. You can also select **Use touch instead**.
 2. Hold still for about half a second to set the center. Tilt gently to look around.
 3. To reset the view, tap the **crosshair** in the upper right. A dot settles inside a ring, then both fade.
 
 If you start with your phone flat on a table, Drift centers the view again when you pick it up and hold it steady. It also recalibrates when you switch between portrait and landscape.
 
-The sculptures stay still. Only tilt changes the view. If the view doesn't move, check your browser's motion permissions and retry. Drift never uses the phone's camera.
+If motion permission is denied or the sensors send no data, select **Use touch instead** and drag one finger to look around. To try motion again, select **Retry motion**. On iPhone, allow Motion & Orientation Access in Safari Settings first.
+
+The sculptures stay still. Tilt or drag changes the view. Drift never uses the phone's camera.
 
 ## On desktop
 
