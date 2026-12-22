@@ -5,6 +5,7 @@ export function createPreview() {
   let video;
   let latestEyes;
   let visible = false;
+  let preferredVisible = false;
 
   function renderEyes() {
     if (!visible) return;
@@ -28,14 +29,17 @@ export function createPreview() {
     if (visible) renderEyes();
   }
 
-  toggle.addEventListener('click', () => setVisible(!visible));
+  toggle.addEventListener('click', () => {
+    preferredVisible = !visible;
+    setVisible(preferredVisible);
+  });
 
   return {
     onVideo(nextVideo) {
       video?.remove();
       video = nextVideo;
       latestEyes = null;
-      setVisible(false);
+      setVisible(!!video && preferredVisible);
       toggle.hidden = !video;
       if (!video) return;
       video.classList.add('preview-video');

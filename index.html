@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#d8d5cf">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <title>Drift Sculpture Gallery</title>
 </head>
 <body>
-<main id="tank" aria-label="Interactive kinetic sculpture gallery"></main>
+<main id="tank" aria-label="Interactive kinetic sculpture gallery">
+  <p id="webgl-fallback" role="status" hidden>This gallery requires WebGL 2. Try opening it in a browser with WebGL 2 enabled.</p>
+</main>
 <header class="toolbar">
   <div class="brand">
     <svg class="mark" width="33" height="38" viewBox="0 0 33 38" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><ellipse cx="16.5" cy="19" rx="7.5" ry="15" transform="rotate(38 16.5 19)"/><ellipse cx="16.5" cy="19" rx="7.5" ry="15" transform="rotate(-38 16.5 19)"/><ellipse cx="16.5" cy="19" rx="14" ry="6.5"/></svg>
@@ -22,6 +25,7 @@
       </svg>
     </button>
     <button class="circle" id="tilt-recenter" type="button" aria-label="Recenter tilt" title="Recenter tilt" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg></button>
+    <button id="tilt-retry" type="button" hidden>Try tilt</button>
     <button class="circle" id="preview-toggle" type="button" aria-label="Show camera preview" aria-pressed="false" aria-controls="preview" title="Show camera preview" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.2 10-6.2S22 12 22 12s-3.6 6.2-10 6.2S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
     <button class="circle" id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path id="fullscreen-icon" d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg></button>
   </div>
@@ -47,6 +51,7 @@
 <footer id="tilt-footer" class="tilt-footer" hidden>
   <button id="tilt-enable" type="button" aria-describedby="tilt-status" hidden><span id="tilt-action-label">Tap anywhere to begin</span></button>
   <div class="tilt-copy"><span id="tilt-status" role="status" aria-live="polite"></span></div>
+  <button id="touch-enable" type="button" hidden>Use touch instead</button>
 </footer>
 <div id="tilt-feedback" aria-hidden="true" hidden><span></span></div>
 <script type="module" src="/src/main.js"></script>

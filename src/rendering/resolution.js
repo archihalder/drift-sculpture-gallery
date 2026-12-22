@@ -2,6 +2,8 @@ const windowSize = 24;
 const recoveryWindows = 4;
 const warmupFrames = 4;
 const minimumPixelRatio = 0.75;
+const defaultFrameInterval = 1000 / 60;
+const timingGap = 500;
 
 export function maximumPixelRatio(width, height, nativeRatio, mobile) {
   const pixelBudget = mobile ? 3_000_000 : 5_000_000;
@@ -18,6 +20,7 @@ export function createAdaptiveResolution() {
   let timeTotal = 0;
   let fastWindows = 0;
   let warmup = warmupFrames;
+  let frameInterval = defaultFrameInterval;
 
   function clearWindow() {
     frameCount = slowFrames = fastFrames = timeTotal = 0;
@@ -37,8 +40,15 @@ export function createAdaptiveResolution() {
     return ratio;
   }
 
+  function setFrameInterval(next) {
+    if (!Number.isFinite(next) || next <= 0) return;
+    frameInterval = Math.max(defaultFrameInterval, Math.min(defaultFrameInterval * 2, next));
+    resetTiming();
+  }
+
   function sample(frameTime) {
-    if (!Number.isFinite(frameTime) || frameTime <= 0 || frameTime > 250) {
+    if (!Number.isFinite(frameTime) || frameTime <= 0) return null;
+    if (frameTime >= timingGap) {
       resetTiming();
       return null;
     }
@@ -47,15 +57,16 @@ export function createAdaptiveResolution() {
       return null;
     }
 
+    const slowThreshold = frameInterval * 1.44;
     frameCount++;
-    timeTotal += frameTime;
-    if (frameTime > 24) slowFrames++;
-    if (frameTime <= 19) fastFrames++;
+    timeTotal += Math.min(frameTime, frameInterval * 3);
+    if (frameTime > slowThreshold) slowFrames++;
+    if (frameTime <= frameInterval * 1.14) fastFrames++;
     if (frameCount < windowSize) return null;
 
     const minimum = Math.min(minimumPixelRatio, maximum);
     let next = ratio;
-    if (slowFrames >= windowSize / 3 || timeTotal / windowSize > 24) {
+    if (slowFrames >= windowSize / 3 || timeTotal / windowSize > slowThreshold) {
       next = Math.max(minimum, ratio * 0.8);
       fastWindows = 0;
     } else if (fastFrames >= windowSize * 0.9) {
@@ -76,5 +87,5 @@ export function createAdaptiveResolution() {
     return ratio;
   }
 
-  return { setMaximum, sample, resetTiming };
+  return { setMaximum, setFrameInterval, sample, resetTiming };
 }

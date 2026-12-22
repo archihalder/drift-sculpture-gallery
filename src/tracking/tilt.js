@@ -18,6 +18,7 @@ export function createTilt({ onPose, onStatus }) {
   const normal = new Vector3();
   let calibrated = false;
   let active = false;
+  let authorized = false;
   let generation = 0;
   let timeout;
   let settleTimer;
@@ -105,9 +106,29 @@ export function createTilt({ onPose, onStatus }) {
     lastAt = undefined;
   }
 
-  function fail(message) {
+  function fail(message, reason) {
     stop();
-    onStatus(message, true);
+    onStatus(message, true, reason);
+  }
+
+  function attach() {
+    active = true;
+    initialCalibration = true;
+    resetPose();
+    onStatus('Hold your device comfortably to calibrate');
+    window.addEventListener('deviceorientation', handleOrientation);
+    screen.orientation?.addEventListener('change', handleRotation);
+    window.addEventListener('orientationchange', handleRotation);
+    timeout = setTimeout(() => fail('No tilt data received.'), 2500);
+  }
+
+  function resume() {
+    if (active) return;
+    if (!window.DeviceOrientationEvent) {
+      fail('Tilt sensors unavailable.');
+      return;
+    }
+    if (authorized) attach();
   }
 
   async function start() {
@@ -119,24 +140,17 @@ export function createTilt({ onPose, onStatus }) {
       return;
     }
     try {
-      if (typeof Sensor.requestPermission === 'function') {
+      if (!authorized && typeof Sensor.requestPermission === 'function') {
         // Invoke within the initiating click so iOS can show its permission prompt.
         const permission = await Sensor.requestPermission();
-        if (run !== generation) return;
+        if (run !== generation || globalThis.document?.hidden) return;
         if (permission !== 'granted') {
-          fail('Motion permission denied.');
+          fail('Motion permission denied.', 'denied');
           return;
         }
       }
-      if (run !== generation) return;
-      active = true;
-      initialCalibration = true;
-      resetPose();
-      onStatus('Hold your device comfortably to calibrate');
-      window.addEventListener('deviceorientation', handleOrientation);
-      screen.orientation?.addEventListener('change', handleRotation);
-      window.addEventListener('orientationchange', handleRotation);
-      timeout = setTimeout(() => fail('No tilt data received.'), 2500);
+      authorized = true;
+      attach();
     } catch {
       if (run === generation) fail('Motion permission unavailable.');
     }
@@ -186,5 +200,5 @@ export function createTilt({ onPose, onStatus }) {
     onPose({ x, y });
   }
 
-  return { start, stop, recenter };
+  return { start, stop, resume, recenter, isActive: () => active };
 }

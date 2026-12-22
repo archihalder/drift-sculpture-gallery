@@ -26,6 +26,7 @@ test('steady fast frames retain native resolution', () => {
 
 test('sustained slow frames reduce resolution and respect the lower bound', () => {
   const controller = createAdaptiveResolution();
+  controller.setFrameInterval(1000 / 60);
   let ratio = controller.setMaximum(3);
   ratio = runFrames(controller, 30, 35, ratio);
   assert.ok(ratio < 3 && ratio > 0.75);
@@ -48,12 +49,52 @@ test('isolated stalls and timing gaps do not lower quality', () => {
   const controller = createAdaptiveResolution();
   const ratio = controller.setMaximum(3);
   assert.equal(runFrames(controller, 240, i => i % 24 === 10 ? 45 : 16.7, ratio), 3);
+  assert.equal(runFrames(controller, 240, i => i % 24 === 10 ? 300 : 16.7, ratio), 3);
+  assert.equal(runFrames(controller, 23, 35, ratio), 3);
   assert.equal(controller.sample(1000), null);
-  assert.equal(runFrames(controller, 48, 16.7, ratio), 3);
+  assert.equal(runFrames(controller, 27, 35, ratio), 3);
+  const next = controller.sample(35);
+  assert.ok(next !== null && next < 3);
+});
+
+for (const frameTime of [251, 300]) {
+  test(`sustained ${frameTime} ms frames reduce resolution`, () => {
+    const controller = createAdaptiveResolution();
+    const ratio = controller.setMaximum(2);
+    assert.equal(runFrames(controller, 28, frameTime, ratio), 1.6);
+  });
+}
+
+test('30 Hz maintains resolution across resets and resizes', () => {
+  const controller = createAdaptiveResolution();
+  controller.setFrameInterval(1000 / 30);
+  const ratio = controller.setMaximum(2);
+  assert.equal(runFrames(controller, 240, 33.4, ratio), 2);
+  controller.resetTiming();
+  assert.equal(runFrames(controller, 240, 33.4, ratio), 2);
+});
+
+for (const hz of [48, 50]) {
+  test(`resolution recovers at ${hz} Hz`, () => {
+    const controller = createAdaptiveResolution();
+    controller.setFrameInterval(1000 / hz);
+    const ratio = controller.setMaximum(2);
+    const lower = runFrames(controller, 28, 35, ratio);
+    assert.equal(lower, 1.6);
+    assert.equal(runFrames(controller, 500, 1000 / hz, lower), 2);
+  });
+}
+
+test('missed frames at 60 Hz reduce resolution', () => {
+  const controller = createAdaptiveResolution();
+  controller.setFrameInterval(1000 / 60);
+  const ratio = controller.setMaximum(2);
+  assert.equal(runFrames(controller, 28, 33, ratio), 1.6);
 });
 
 test('resize preserves reduced quality and clamps to new bounds', () => {
   const controller = createAdaptiveResolution();
+  controller.setFrameInterval(1000 / 60);
   let ratio = controller.setMaximum(3);
   ratio = runFrames(controller, 30, 35, ratio);
   assert.equal(controller.setMaximum(2.8), ratio);
@@ -64,6 +105,7 @@ test('resize preserves reduced quality and clamps to new bounds', () => {
 
 test('a slow 1x desktop display can render below native resolution', () => {
   const controller = createAdaptiveResolution();
+  controller.setFrameInterval(1000 / 60);
   const ratio = controller.setMaximum(1);
   assert.equal(runFrames(controller, 200, 35, ratio), 0.75);
 });
